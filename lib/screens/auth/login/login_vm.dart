@@ -89,8 +89,8 @@ class LoginVm extends _$LoginVm {
       if (!context.mounted) return;
 
       await context.navigator.pushReplacementNamed(
-        RouteGeneratorKeys.listaInstances,
-        arguments: {'reload': true, 'usuario': usuario},
+        RouteGeneratorKeys.home,
+        arguments: {'usuario': usuario},
       );
     } catch (_) {
       if (!context.mounted) return;

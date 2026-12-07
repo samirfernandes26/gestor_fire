@@ -59,12 +59,9 @@ class _ListaInstancesScreenState extends ConsumerState<ListaInstancesScreen> {
     }
 
     return PopScope(
-      canPop: instancias != null,
+      canPop: status != ListaInstancesStatus.intial,
       child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Instancias'),
-          automaticallyImplyLeading: false,
-        ),
+        appBar: AppBar(title: const Text('Instancias')),
         floatingActionButton:
             usuarioEhAdministrador
                 ? FloatingActionButton(
