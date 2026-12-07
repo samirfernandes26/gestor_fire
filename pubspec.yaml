@@ -66,6 +66,9 @@ dev_dependencies:
 
 flutter:
 
+  # Sem --flavor, roda em homologação. Produção só com --flavor prod.
+  default-flavor: hml
+
   uses-material-design: true
 
 

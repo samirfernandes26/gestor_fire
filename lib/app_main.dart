@@ -2,6 +2,7 @@ import 'package:asyncstate/asyncstate.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:gestor_fire/core/ambiente/ambiente.dart';
 import 'package:gestor_fire/core/ui/app_nav_global_key.dart';
 import 'package:gestor_fire/core/ui/app_theme.dart';
 import 'package:gestor_fire/core/ui/widgets/loaders/loaders.dart';
@@ -32,6 +33,16 @@ class AppMain extends StatelessWidget {
           navigatorObservers: [asyncNavigatorObserver],
           initialRoute: RouteGeneratorKeys.authLogin,
           onGenerateRoute: RouteGenerator.generateRoute,
+          builder:
+              (context, child) =>
+                  Ambiente.isProducao
+                      ? child!
+                      : Banner(
+                        message: 'HML',
+                        location: BannerLocation.topStart,
+                        color: Colors.orange,
+                        child: child,
+                      ),
         );
       },
     );

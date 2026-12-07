@@ -39,6 +39,20 @@ android {
         versionName = flutter.versionName
     }
 
+    // Cada flavor usa o seu google-services.json (src/hml e src/prod).
+    // Os dois têm o mesmo applicationId: instalar um substitui o outro.
+    flavorDimensions = ["ambiente"]
+    productFlavors {
+        hml {
+            dimension = "ambiente"
+            resValue "string", "app_name", "Gestor Fire HML"
+        }
+        prod {
+            dimension = "ambiente"
+            resValue "string", "app_name", "Gestor Fire"
+        }
+    }
+
     buildTypes {
         release {
             // minifyEnabled true

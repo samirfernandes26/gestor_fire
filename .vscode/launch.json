@@ -6,21 +6,30 @@
     "configurations": [
     
         {
-            "name": "gestor_fire",
-            "request": "launch",
-            "type": "dart"
-        },
-        {
-            "name": "gestor_fire (profile mode)",
+            "name": "gestor_fire (HML)",
             "request": "launch",
             "type": "dart",
-            "flutterMode": "profile"
+            "args": ["--flavor", "hml"]
         },
         {
-            "name": "gestor_fire (release mode)",
+            "name": "gestor_fire (HML profile mode)",
             "request": "launch",
             "type": "dart",
-            "flutterMode": "release"
+            "flutterMode": "profile",
+            "args": ["--flavor", "hml"]
+        },
+        {
+            "name": "gestor_fire (HML release mode)",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "release",
+            "args": ["--flavor", "hml"]
+        },
+        {
+            "name": "gestor_fire (PRODUÇÃO)",
+            "request": "launch",
+            "type": "dart",
+            "args": ["--flavor", "prod"]
         }
     ]
 }
