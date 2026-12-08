@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:gestor_fire/core/extensions/build_context_extention.dart';
@@ -67,13 +69,16 @@ class LoginVm extends _$LoginVm {
         return;
       }
 
-      // Mantém compatibilidade com a base atual: se não existir "senha",
-      // usa o CPF cadastrado como senha padrão.
-      final senhaRegistrada = _onlyNumbers(
-        (data['senha']?.toString() ?? data['cpf']?.toString() ?? ''),
-      );
+      // A senha é o CPF. Documentos antigos com campo "senha" continuam
+      // entrando com ela. O CPF é gravado como número e perde o zero à
+      // esquerda, por isso a comparação com ele é pelo valor numérico.
+      final senhaCadastrada = data['senha'];
+      final senhaConfere =
+          senhaCadastrada != null
+              ? senhaDigits == _onlyNumbers(senhaCadastrada.toString())
+              : int.tryParse(senhaDigits) == (data['cpf'] as num?)?.toInt();
 
-      if (senhaDigits != senhaRegistrada) {
+      if (!senhaConfere) {
         _showError(context: context, message: 'Senha inválida, tente novamente.');
         return;
       }
@@ -92,7 +97,8 @@ class LoginVm extends _$LoginVm {
         RouteGeneratorKeys.home,
         arguments: {'usuario': usuario},
       );
-    } catch (_) {
+    } catch (erro, stackTrace) {
+      log('Erro ao autenticar', error: erro, stackTrace: stackTrace);
       if (!context.mounted) return;
 
       _showError(

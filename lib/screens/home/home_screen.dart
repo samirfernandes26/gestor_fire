@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gestor_fire/core/extensions/build_context_extention.dart';
 import 'package:gestor_fire/core/ui/widgets/buttons/button/button.dart';
 import 'package:gestor_fire/shared/infra/routes/route_generator.dart';
+import 'package:gestor_fire/shared/model/nivel_acesso.dart';
 import 'package:gestor_fire/shared/model/usuario_model.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -52,6 +53,24 @@ class HomeScreen extends StatelessWidget {
                     arguments: {'reload': true, 'usuario': usuario},
                   ),
             ),
+            if (usuario.nivel.veUsuarios) ...[
+              const SizedBox(height: 12),
+              Button(
+                textButton: 'Usuários',
+                colorText: Colors.white,
+                colorButton: Colors.blueAccent,
+                fontWeight: FontWeight.w700,
+                leadingIcon: const Icon(
+                  Icons.manage_accounts_outlined,
+                  color: Colors.white,
+                ),
+                onPressed:
+                    () => context.navigator.pushNamed(
+                      RouteGeneratorKeys.usuarios,
+                      arguments: {'usuario': usuario},
+                    ),
+              ),
+            ],
           ],
         ),
       ),

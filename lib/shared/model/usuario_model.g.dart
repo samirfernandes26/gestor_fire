@@ -11,8 +11,9 @@ UsuarioModel _$UsuarioModelFromJson(Map<String, dynamic> json) => UsuarioModel(
   sexo: json['sexo'] as String,
   ativo: (json['ativo'] as num).toInt(),
   cpf: (json['cpf'] as num).toInt(),
-  funcao: json['funcao'] as String,
+  funcao: _funcaoDoJson(json['funcao']),
   nome: json['nome'] as String,
+  nivelAcesso: _nivelAcessoDoJson(json['nivel_acesso']),
 );
 
 Map<String, dynamic> _$UsuarioModelToJson(UsuarioModel instance) =>
@@ -23,4 +24,5 @@ Map<String, dynamic> _$UsuarioModelToJson(UsuarioModel instance) =>
       'cpf': instance.cpf,
       'funcao': instance.funcao,
       'nome': instance.nome,
+      'nivel_acesso': instance.nivelAcesso,
     };

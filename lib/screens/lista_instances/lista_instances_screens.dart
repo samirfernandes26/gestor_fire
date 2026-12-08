@@ -8,6 +8,7 @@ import 'package:gestor_fire/core/ui/widgets/cards/instancia/instancia_card.dart'
 import 'package:gestor_fire/core/ui/widgets/loaders/app_loader/app_loader.dart';
 import 'package:gestor_fire/screens/lista_instances/lista_instances_state.dart';
 import 'package:gestor_fire/screens/lista_instances/lista_instances_vm.dart';
+import 'package:gestor_fire/shared/model/nivel_acesso.dart';
 import 'package:gestor_fire/shared/model/usuario_model.dart';
 
 class ListaInstancesScreen extends ConsumerStatefulWidget {
@@ -44,12 +45,7 @@ class _ListaInstancesScreenState extends ConsumerState<ListaInstancesScreen> {
         usuario ?? arguments?['usuario'] as UsuarioModel?;
 
     final bool usuarioEhAdministrador =
-        removeDiacritics((usuarioAtual?.funcao ?? '').toLowerCase().trim()) ==
-            'administrador' ||
-        removeDiacritics((usuarioAtual?.funcao ?? '').toLowerCase().trim()) ==
-            'adiministrador' ||
-        removeDiacritics((usuarioAtual?.funcao ?? '').toLowerCase().trim()) ==
-            'admin';
+        usuarioAtual?.nivel.cadastraInstancia ?? false;
 
     if (status == ListaInstancesStatus.intial && arguments?['reload'] == true) {
       arguments!['reload'] = false;

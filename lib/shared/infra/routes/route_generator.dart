@@ -3,6 +3,7 @@ import 'package:gestor_fire/screens/auth/login/login_screen.dart';
 import 'package:gestor_fire/screens/home/home_screen.dart';
 import 'package:gestor_fire/screens/instance/instance_screen.dart';
 import 'package:gestor_fire/screens/lista_instances/lista_instances_screens.dart';
+import 'package:gestor_fire/screens/usuarios/usuarios_screen.dart';
 import 'package:gestor_fire/screens/visualizar_instance/visualizar_instance_screen.dart';
 
 sealed class RouteGeneratorKeys {
@@ -12,6 +13,7 @@ sealed class RouteGeneratorKeys {
   static const listaInstances = '/listaInstances';
   static const visualizarInstance = '/visualizarInstance';
   static const instanceScreen = '/instanceScreen';
+  static const usuarios = '/usuarios';
 }
 
 class RouteGenerator {
@@ -42,6 +44,11 @@ class RouteGenerator {
         return MaterialPageRoute(
           settings: settings,
           builder: (context) => const InstanceScreen(),
+        );
+      case RouteGeneratorKeys.usuarios:
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (context) => const UsuariosScreen(),
         );
 
       // case RouteGeneratorKeys.authLogin:

@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:gestor_fire/core/extensions/build_context_extention.dart';
 import 'package:gestor_fire/core/ui/constants/images_constants.dart';
+import 'package:gestor_fire/shared/model/nivel_acesso.dart';
 import 'package:gestor_fire/shared/model/usuario_model.dart';
 
 class TileUser extends StatelessWidget {
-  const TileUser({super.key, required this.onTap, required this.user});
+  const TileUser({super.key, this.onTap, this.trailing, required this.user});
 
-  final Future<void>? Function() onTap;
+  final VoidCallback? onTap;
+  final Widget? trailing;
   final UsuarioModel user;
 
   @override
@@ -26,7 +28,7 @@ class TileUser extends StatelessWidget {
                 ListTile(
                   contentPadding: const EdgeInsets.all(8),
                   onTap: onTap,
-                  onLongPress: () {},
+                  trailing: trailing,
                   title: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -76,7 +78,7 @@ class TileUser extends StatelessWidget {
                                 Row(
                                   children: [
                                     Text(
-                                      'Função:',
+                                      'Nível:',
                                       style: TextStyle(
                                         color: Colors.blueAccent,
                                         fontSize: 16,
@@ -85,7 +87,9 @@ class TileUser extends StatelessWidget {
                                     ),
                                     const SizedBox(width: 8),
                                     Text(
-                                      user.funcao,
+                                      user.ativo == 1
+                                          ? user.nivel.nome
+                                          : '${user.nivel.nome} (inativo)',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(

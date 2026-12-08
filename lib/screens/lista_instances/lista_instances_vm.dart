@@ -9,6 +9,7 @@ import 'package:gestor_fire/core/ui/helpers/messages.dart';
 import 'package:gestor_fire/core/ui/widgets/dialogs/cadastro_instance_dialog/cadastro_instance_dialog.dart';
 import 'package:gestor_fire/screens/lista_instances/lista_instances_state.dart';
 import 'package:gestor_fire/shared/model/instancia_model.dart';
+import 'package:gestor_fire/shared/model/nivel_acesso.dart';
 import 'package:gestor_fire/shared/model/usuario_model.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -38,16 +39,6 @@ class ListaInstancesVm extends _$ListaInstancesVm {
   String _normalizarTexto(String valor) =>
       removeDiacritics(valor.toLowerCase().trim());
 
-  bool _isAdministrador(UsuarioModel usuario) {
-    final funcao = _normalizarTexto(usuario.funcao);
-    return funcao == 'administrador' ||
-        funcao == 'adiministrador' ||
-        funcao == 'admin';
-  }
-
-  bool _isDesenvolvedor(UsuarioModel usuario) =>
-      _normalizarTexto(usuario.funcao) == 'desenvolvedor';
-
   bool _instanciaEhHomologacaoTesteOuDesenvolvimento(
     InstanciaModel instancia,
   ) {
@@ -67,15 +58,9 @@ class ListaInstancesVm extends _$ListaInstancesVm {
     required UsuarioModel usuario,
     required InstanciaModel instancia,
   }) {
-    if (_isAdministrador(usuario)) {
-      return true;
-    }
-
-    if (_isDesenvolvedor(usuario)) {
-      return _instanciaEhHomologacaoTesteOuDesenvolvimento(instancia);
-    }
-
-    return true;
+    // Nível 3: só homologação, teste e desenvolvimento.
+    return usuario.nivel.veTodasInstancias ||
+        _instanciaEhHomologacaoTesteOuDesenvolvimento(instancia);
   }
 
   Future<List<InstanciaModel>> listarInstancias({
