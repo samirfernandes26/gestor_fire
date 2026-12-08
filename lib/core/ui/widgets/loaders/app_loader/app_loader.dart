@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gestor_fire/core/ui/app_colors.dart';
 
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 
@@ -12,7 +13,7 @@ class AppLoader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: LoadingAnimationWidget.threeArchedCircle(
-        color: color ?? Colors.blueAccent,
+        color: color ?? AppColors.azul,
         size: size ?? 60,
       ),
     );

@@ -19,7 +19,7 @@ class AppMain extends StatelessWidget {
       builder: (asyncNavigatorObserver) {
         return MaterialApp(
           debugShowCheckedModeBanner: kDebugMode,
-          title: 'VersaSaúde Motorista',
+          title: 'Gestor Apps',
           localizationsDelegates: const [
             GlobalMaterialLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,

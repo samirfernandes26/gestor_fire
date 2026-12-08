@@ -1,136 +1,224 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:gestor_fire/core/ui/app_colors.dart';
 
 sealed class AppTheme {
-  static final ElevatedButtonThemeData _elevatedButtonThemeData =
-      ElevatedButtonThemeData(
+  static const fonte = 'Nunito';
+
+  static final _bordaArredondada = BorderRadius.circular(16);
+
+  static InputDecorationTheme _inputs({required bool escuro}) {
+    final borda = OutlineInputBorder(
+      borderRadius: _bordaArredondada,
+      borderSide: BorderSide(
+        color: escuro ? Colors.transparent : const Color(0xFFD6E2FF),
+        width: 1.5,
+      ),
+    );
+
+    const rotulo = TextStyle(
+      color: AppColors.azul,
+      fontWeight: FontWeight.w700,
+      fontSize: 16,
+    );
+
+    return InputDecorationTheme(
+      border: borda,
+      enabledBorder: borda,
+      disabledBorder: borda,
+      focusedBorder: borda.copyWith(
+        borderSide: const BorderSide(color: AppColors.azul, width: 2),
+      ),
+      errorBorder: borda.copyWith(
+        borderSide: const BorderSide(color: AppColors.vermelho, width: 2),
+      ),
+      focusedErrorBorder: borda.copyWith(
+        borderSide: const BorderSide(color: AppColors.vermelho, width: 2),
+      ),
+      filled: true,
+      fillColor: escuro ? const Color(0xFF1F2847) : const Color(0xFFF5F8FF),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      labelStyle: rotulo.copyWith(
+        color: escuro ? const Color(0xFFA9B4CF) : AppColors.textoSuave,
+        fontWeight: FontWeight.w600,
+      ),
+      floatingLabelStyle: rotulo,
+      hintStyle: TextStyle(
+        fontSize: 16,
+        color: escuro ? const Color(0xFF6F7A96) : const Color(0xFF9AA6C2),
+      ),
+      errorStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+      floatingLabelBehavior: FloatingLabelBehavior.auto,
+      prefixIconColor: AppColors.azul,
+      suffixIconColor: AppColors.azul,
+    );
+  }
+
+  static ThemeData _tema(Brightness brilho) {
+    final escuro = brilho == Brightness.dark;
+
+    final esquema = ColorScheme.fromSeed(
+      seedColor: AppColors.azul,
+      brightness: brilho,
+      primary: AppColors.azul,
+      secondary: AppColors.roxo,
+      tertiary: AppColors.verde,
+      error: AppColors.vermelho,
+      surface: escuro ? AppColors.cardEscuro : Colors.white,
+    );
+
+    return ThemeData(
+      useMaterial3: true,
+      brightness: brilho,
+      fontFamily: fonte,
+      colorScheme: esquema,
+      scaffoldBackgroundColor:
+          escuro ? AppColors.fundoEscuro : AppColors.fundoClaro,
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Colors.transparent,
+        foregroundColor: Colors.white,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+        systemOverlayStyle: SystemUiOverlayStyle.light,
+        titleTextStyle: TextStyle(
+          fontFamily: fonte,
+          color: Colors.white,
+          fontSize: 20,
+          fontWeight: FontWeight.w900,
+        ),
+        iconTheme: IconThemeData(color: Colors.white),
+      ),
+      inputDecorationTheme: _inputs(escuro: escuro),
+      cardTheme: CardThemeData(
+        color: escuro ? AppColors.cardEscuro : Colors.white,
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: escuro ? AppColors.cardEscuro : Colors.white,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        titleTextStyle: TextStyle(
+          fontFamily: fonte,
+          fontSize: 20,
+          fontWeight: FontWeight.w900,
+          color: escuro ? Colors.white : AppColors.texto,
+        ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: AppColors.azul,
+        foregroundColor: Colors.white,
+        elevation: 6,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          minimumSize: const Size.fromHeight(56),
-          backgroundColor: Colors.blueAccent,
+          minimumSize: const Size.fromHeight(52),
+          backgroundColor: AppColors.azul,
+          foregroundColor: Colors.white,
           textStyle: const TextStyle(
+            fontFamily: fonte,
             fontSize: 16,
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w800,
           ),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        ),
-      );
-
-  static const _erroTextStyle = TextStyle(fontSize: 14);
-
-  static const _defaultLabelStyle = TextStyle(
-    color: Colors.blueAccent,
-    fontWeight: FontWeight.w500,
-    fontSize: 16,
-  );
-
-  static const _defaultHintStyle = TextStyle(fontSize: 16);
-
-  static final _defaultInputBorder = OutlineInputBorder(
-    borderRadius: const BorderRadius.all(Radius.circular(8)),
-    borderSide: BorderSide(color: Colors.blueAccent.shade700),
-  );
-
-  static final _defaulInputDecorationTheme = InputDecorationTheme(
-    border: _defaultInputBorder,
-    outlineBorder: _defaultInputBorder.borderSide,
-    filled: true,
-    fillColor: Colors.white,
-    contentPadding: const EdgeInsets.all(16),
-    labelStyle: _defaultLabelStyle,
-    hintStyle: _defaultHintStyle,
-    enabledBorder: _defaultInputBorder.copyWith(
-      borderSide: const BorderSide(color: Colors.blueAccent, width: 1.0),
-    ),
-    focusedBorder: _defaultInputBorder.copyWith(
-      borderSide: const BorderSide(color: Colors.blueAccent, width: 2.0),
-    ),
-    errorBorder: _defaultInputBorder.copyWith(
-      borderSide: const BorderSide(color: Colors.redAccent, width: 2.0),
-    ),
-    errorStyle: _erroTextStyle,
-    floatingLabelBehavior: FloatingLabelBehavior.auto,
-    floatingLabelStyle: _defaultLabelStyle,
-    prefixIconColor: Colors.blueAccent,
-    suffixIconColor: Colors.blueAccent,
-  );
-
-  static ThemeData light = ThemeData.light(useMaterial3: true).copyWith(
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: Colors.blueAccent,
-      surface: Colors.grey.shade100,
-    ),
-    appBarTheme: const AppBarTheme(
-      backgroundColor: Colors.blueAccent,
-      titleTextStyle: TextStyle(
-        color: Colors.white,
-        fontSize: 16,
-        fontWeight: FontWeight.w500,
-      ),
-      shadowColor: Colors.transparent,
-      iconTheme: IconThemeData(color: Colors.white),
-    ),
-    scaffoldBackgroundColor: Colors.blueAccent,
-    inputDecorationTheme: _defaulInputDecorationTheme,
-    elevatedButtonTheme: _elevatedButtonThemeData,
-    cardTheme: const CardThemeData(color: Colors.white),
-    bottomSheetTheme: BottomSheetThemeData(
-      dragHandleColor: Colors.grey.shade500,
-      backgroundColor: Colors.white,
-    ),
-    datePickerTheme: const DatePickerThemeData(),
-  );
-
-  static ThemeData dark = ThemeData.dark(useMaterial3: true).copyWith(
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: Colors.blueAccent,
-      surface: Colors.grey.shade800,
-    ),
-    appBarTheme: AppBarTheme(
-      backgroundColor: Colors.grey.shade800,
-      titleTextStyle: TextStyle(
-        color: Colors.grey.shade100,
-        fontSize: 16,
-        fontWeight: FontWeight.w500,
-      ),
-      iconTheme: IconThemeData(color: Colors.grey.shade100),
-    ),
-    shadowColor: Colors.transparent,
-    scaffoldBackgroundColor: Colors.grey.shade900,
-    inputDecorationTheme: _defaulInputDecorationTheme.copyWith(
-      fillColor: Colors.grey.shade700,
-      outlineBorder: _defaulInputDecorationTheme.outlineBorder?.copyWith(
-        color: Colors.transparent,
-      ),
-      enabledBorder: _defaulInputDecorationTheme.enabledBorder?.copyWith(
-        borderSide: _defaultInputBorder.borderSide.copyWith(
-          color: Colors.transparent,
+          shape: RoundedRectangleBorder(borderRadius: _bordaArredondada),
         ),
       ),
-      labelStyle: _defaultLabelStyle.copyWith(color: Colors.grey.shade400),
-      prefixIconColor: Colors.grey.shade400,
-      suffixIconColor: Colors.grey.shade400,
-    ),
-    elevatedButtonTheme: _elevatedButtonThemeData,
-    cardTheme: CardThemeData(color: Colors.grey.shade800),
-    bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: Colors.grey.shade800,
-      dragHandleColor: Colors.grey.shade500,
-    ),
-    datePickerTheme: DatePickerThemeData(
-      backgroundColor: Colors.grey.shade900,
-      surfaceTintColor: Colors.grey.shade900,
-      headerForegroundColor: Colors.white,
-      weekdayStyle: const TextStyle(color: Colors.white),
-      dayStyle: const TextStyle(color: Colors.white),
-      headerHelpStyle: const TextStyle(color: Colors.white),
-      headerHeadlineStyle: const TextStyle(color: Colors.white),
-      dayForegroundColor: WidgetStateProperty.all<Color>(Colors.white),
-      todayForegroundColor: WidgetStateProperty.all<Color>(Colors.white),
-      todayBackgroundColor: WidgetStateProperty.all<Color>(Colors.blueAccent),
-      yearStyle: const TextStyle(color: Colors.white),
-      yearForegroundColor: WidgetStateProperty.all<Color>(Colors.white),
-      yearBackgroundColor: WidgetStateProperty.all<Color>(Colors.transparent),
-      dividerColor: Colors.white,
-    ),
-  );
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: AppColors.azul,
+          textStyle: const TextStyle(
+            fontFamily: fonte,
+            fontWeight: FontWeight.w800,
+          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          textStyle: const TextStyle(
+            fontFamily: fonte,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith(
+          (estados) =>
+              estados.contains(WidgetState.selected)
+                  ? Colors.white
+                  : (escuro ? const Color(0xFF6F7A96) : Colors.white),
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (estados) =>
+              estados.contains(WidgetState.selected)
+                  ? AppColors.verde
+                  : (escuro ? const Color(0xFF2A3456) : const Color(0xFFD6E0F5)),
+        ),
+        trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
+      ),
+      radioTheme: RadioThemeData(
+        fillColor: WidgetStateProperty.resolveWith(
+          (estados) =>
+              estados.contains(WidgetState.selected)
+                  ? AppColors.azul
+                  : AppColors.textoSuave,
+        ),
+      ),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        color: AppColors.azul,
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: escuro ? AppColors.cardEscuro : Colors.white,
+        dragHandleColor: Colors.grey.shade500,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: AppColors.texto,
+        contentTextStyle: const TextStyle(
+          fontFamily: fonte,
+          fontWeight: FontWeight.w700,
+          color: Colors.white,
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+      datePickerTheme:
+          escuro
+              ? DatePickerThemeData(
+                backgroundColor: AppColors.fundoEscuro,
+                surfaceTintColor: AppColors.fundoEscuro,
+                headerForegroundColor: Colors.white,
+                weekdayStyle: const TextStyle(color: Colors.white),
+                dayStyle: const TextStyle(color: Colors.white),
+                headerHelpStyle: const TextStyle(color: Colors.white),
+                headerHeadlineStyle: const TextStyle(color: Colors.white),
+                dayForegroundColor: WidgetStateProperty.all<Color>(
+                  Colors.white,
+                ),
+                todayForegroundColor: WidgetStateProperty.all<Color>(
+                  Colors.white,
+                ),
+                todayBackgroundColor: WidgetStateProperty.all<Color>(
+                  AppColors.azul,
+                ),
+                yearStyle: const TextStyle(color: Colors.white),
+                yearForegroundColor: WidgetStateProperty.all<Color>(
+                  Colors.white,
+                ),
+                yearBackgroundColor: WidgetStateProperty.all<Color>(
+                  Colors.transparent,
+                ),
+                dividerColor: Colors.white,
+              )
+              : const DatePickerThemeData(),
+    );
+  }
+
+  static ThemeData light = _tema(Brightness.light);
+
+  static ThemeData dark = _tema(Brightness.dark);
 }

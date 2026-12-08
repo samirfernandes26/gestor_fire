@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gestor_fire/core/ui/widgets/game/pressionavel_3d.dart';
 
 abstract class BaseButton extends StatelessWidget {
   const BaseButton({
@@ -36,6 +37,7 @@ abstract class BaseButton extends StatelessWidget {
   }
 }
 
+/// Botão "3D" de jogo: borda inferior mais escura que afunda ao tocar.
 class Button extends BaseButton {
   const Button({
     super.key,
@@ -55,51 +57,81 @@ class Button extends BaseButton {
 
   @override
   Widget body() {
-    final button = ElevatedButton(
+    final button = _Botao3D(
+      texto: textButton,
+      corTexto: colorText,
+      cor: colorButton,
       onPressed: onPressed,
-      style: ElevatedButton.styleFrom(
-        minimumSize: minimumSize ?? const Size.fromHeight(48),
-        backgroundColor: colorButton,
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          if (leadingIcon != null) leadingIcon ?? const SizedBox.shrink(),
-          const SizedBox(
-            width: 4,
-          ),
-          Expanded(
-            child: Text(
-              textButton,
-              textAlign: textAlign ?? TextAlign.center,
-              style: TextStyle(
-                fontSize: fontSize ?? 16,
-                color: colorText,
-                fontWeight: fontWeight ?? FontWeight.normal,
-              ),
-            ),
-          ),
-          const SizedBox(
-            width: 4,
-          ),
-          if (traillingIcon != null) traillingIcon ?? const SizedBox.shrink(),
-        ],
-      ),
+      iconeInicio: leadingIcon,
+      iconeFim: traillingIcon,
+      alinhamento: textAlign ?? TextAlign.center,
+      pesoFonte: fontWeight ?? FontWeight.w800,
+      tamanhoFonte: fontSize ?? 16,
+      alturaMinima: minimumSize?.height ?? 52,
     );
 
     if (widthButton != null) {
-      return SizedBox(
-        width: widthButton,
-        child: button,
-      );
+      return SizedBox(width: widthButton, child: button);
     }
 
     if (useFlexible) {
-      return Flexible(
-        child: button,
-      );
+      return Flexible(child: button);
     }
 
     return button;
+  }
+}
+
+class _Botao3D extends StatelessWidget {
+  const _Botao3D({
+    required this.texto,
+    required this.corTexto,
+    required this.cor,
+    required this.onPressed,
+    required this.alinhamento,
+    required this.pesoFonte,
+    required this.tamanhoFonte,
+    required this.alturaMinima,
+    this.iconeInicio,
+    this.iconeFim,
+  });
+
+  final String texto;
+  final Color corTexto, cor;
+  final void Function()? onPressed;
+  final Widget? iconeInicio, iconeFim;
+  final TextAlign alinhamento;
+  final FontWeight pesoFonte;
+  final double tamanhoFonte;
+  final double alturaMinima;
+
+  @override
+  Widget build(BuildContext context) {
+    return Pressionavel3D(
+      cor: cor,
+      onTap: onPressed,
+      rotuloAcessivel: texto,
+      constraints: BoxConstraints(minHeight: alturaMinima),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          if (iconeInicio != null) ...[iconeInicio!, const SizedBox(width: 8)],
+          Expanded(
+            child: Text(
+              texto,
+              textAlign: alinhamento,
+              style: TextStyle(
+                fontSize: tamanhoFonte,
+                color: corTexto,
+                fontWeight: pesoFonte,
+                letterSpacing: 0.3,
+              ),
+            ),
+          ),
+          if (iconeFim != null) ...[const SizedBox(width: 8), iconeFim!],
+        ],
+      ),
+    );
   }
 }

@@ -3,6 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:gestor_fire/core/extensions/build_context_extention.dart';
+import 'package:gestor_fire/core/ui/app_colors.dart';
+import 'package:gestor_fire/core/ui/helpers/messages.dart';
+import 'package:gestor_fire/core/ui/widgets/game/game_card.dart';
+import 'package:gestor_fire/core/ui/widgets/game/pressionavel_3d.dart';
 import 'package:gestor_fire/screens/lista_instances/lista_instances_vm.dart';
 import 'package:gestor_fire/shared/infra/routes/route_generator.dart';
 import 'package:gestor_fire/shared/model/instancia_model.dart';
@@ -24,40 +28,22 @@ class InstanciaCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final ListaInstancesVm() = ref.read(listaInstancesVmProvider.notifier);
 
+    final corStatus = instancia.ativo ? AppColors.verde : AppColors.azul;
+
     return Slidable(
       enabled: enableSlide,
       closeOnScroll: true,
       endActionPane: ActionPane(
         motion: const ScrollMotion(),
-        children: [
-          SlidableAction(
-            onPressed: (context) async {
-              final idDocumento = instancia.documentoId;
-
-              await Clipboard.setData(ClipboardData(text: idDocumento));
-
-              if (!context.mounted) return;
-
-              context.scaffoldMessenger
-                ..clearSnackBars()
-                ..showSnackBar(
-                  SnackBar(
-                    content: Text('ID do documento copiado: $idDocumento'),
-                  ),
-                );
-            },
-            backgroundColor: Colors.blue.shade100,
-            foregroundColor: Colors.blueAccent.shade700,
-            borderRadius: const BorderRadius.all(Radius.circular(16.0)),
-            label: 'Copiar ID',
-            icon: Icons.copy,
-          ),
-        ],
+        extentRatio: 0.3,
+        children: [_AcaoCopiarId(idDocumento: instancia.documentoId)],
       ),
-      child: Card(
-        clipBehavior: Clip.antiAlias,
-        elevation: 4,
-        child: InkWell(
+      // A borda 3D do cartão fica dentro do Slidable: assim o botão revelado
+      // ao deslizar tem a mesma altura e a mesma borda do cartão.
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: GameCard.profundidade),
+        child: GameCard(
+          destaque: corStatus,
           onTap: () {
             context.navigator.pushNamed(
               RouteGeneratorKeys.visualizarInstance,
@@ -68,52 +54,131 @@ class InstanciaCard extends ConsumerWidget {
               },
             );
           },
-          child: Column(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              instancia.nome.toUpperCase(),
-                              overflow: TextOverflow.ellipsis,
-                              maxLines: 2,
-                              style: context.theme.textTheme.titleLarge
-                                  ?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                    color:
-                                        context.brightness == Brightness.light
-                                            ? Colors.blueAccent
-                                            : Colors.white,
-                                  ),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: corStatus.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Icon(
+                  Icons.location_city_rounded,
+                  color: corStatus,
+                  size: 26,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            instancia.nome.toUpperCase(),
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 2,
+                            style: TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w900,
+                              color: AppColors.escuro(context)
+                                  ? Colors.white
+                                  : AppColors.azulEscuro,
+                              height: 1.2,
                             ),
                           ),
-                          const SizedBox(height: 8),
-                          Text(
+                        ),
+                        const SizedBox(width: 8),
+                        Pilula(
+                          texto: instancia.ativo ? 'ATIVA' : 'INATIVA',
+                          cor: corStatus,
+                          solida: true,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.link_rounded,
+                          size: 16,
+                          color: AppColors.secundario(context),
+                        ),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
                             instancia.url.toString(),
                             overflow: TextOverflow.ellipsis,
-                            style: context.theme.textTheme.titleSmall?.copyWith(
-                              color:
-                                  context.brightness == Brightness.light
-                                      ? Colors.blueGrey
-                                      : Colors.white,
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.secundario(context),
                             ),
                           ),
-                          const SizedBox(height: 8),
-                          _AppsAtivos(instancia: instancia),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 10),
+                    _AppsAtivos(instancia: instancia),
+                  ],
+                ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Botão revelado ao deslizar o card: copia o ID do documento da instância.
+class _AcaoCopiarId extends StatelessWidget {
+  const _AcaoCopiarId({required this.idDocumento});
+
+  final String idDocumento;
+
+  Future<void> _copiar(BuildContext context) async {
+    await Clipboard.setData(ClipboardData(text: idDocumento));
+    await HapticFeedback.lightImpact();
+
+    if (!context.mounted) return;
+
+    Messages.showSuccess('ID do documento copiado: $idDocumento', context);
+    await Slidable.of(context)?.close();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.only(left: 10),
+        child: SizedBox.expand(
+          child: Pressionavel3D(
+            cor: AppColors.azul,
+            raio: 22,
+            profundidade: GameCard.profundidade,
+            rotuloAcessivel: 'Copiar ID da instância',
+            onTap: () => _copiar(context),
+            child: const Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.copy_rounded, color: Colors.white, size: 28),
+                SizedBox(height: 6),
+                Text(
+                  'Copiar ID',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -132,48 +197,31 @@ class _AppsAtivos extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final apps = [
-      if (instancia.acs) (icone: Icons.health_and_safety, nome: 'ACS'),
-      if (instancia.ace) (icone: Icons.pest_control, nome: 'ACE'),
-      if (instancia.motorista) (icone: Icons.directions_car, nome: 'Motorista'),
+      if (instancia.acs) (icone: Icons.health_and_safety_rounded, nome: 'ACS'),
+      if (instancia.ace) (icone: Icons.pest_control_rounded, nome: 'ACE'),
+      if (instancia.motorista)
+        (icone: Icons.directions_car_rounded, nome: 'Motorista'),
     ];
 
     if (apps.isEmpty) {
       return Text(
         'Nenhum app ativo',
-        style: context.theme.textTheme.bodySmall?.copyWith(color: Colors.grey),
+        style: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+          color: AppColors.secundario(context),
+        ),
       );
     }
 
-    final claro = context.brightness == Brightness.light;
-    final base = instancia.ativo ? Colors.green : Colors.blue;
-    final cor = claro ? base.shade800 : Colors.white;
+    final cor = instancia.ativo ? AppColors.verde : AppColors.azul;
 
     return Wrap(
       spacing: 8,
-      runSpacing: 4,
+      runSpacing: 6,
       children: [
         for (final app in apps)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: claro ? base.shade50 : base.shade900,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(app.icone, size: 16, color: cor),
-                const SizedBox(width: 4),
-                Text(
-                  app.nome,
-                  style: context.theme.textTheme.labelMedium?.copyWith(
-                    color: cor,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
+          Pilula(texto: app.nome, icone: app.icone, cor: cor),
       ],
     );
   }

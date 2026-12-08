@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
+import 'package:gestor_fire/core/ui/app_colors.dart';
 
 typedef InputOption<T> = ({T value, String description});
 
@@ -24,9 +25,9 @@ Widget radioGroup<T>(
         Text(
           '$label ${isRequired == true ? '*' : ''}',
           style: const TextStyle(
-            color: Colors.blueAccent,
-            fontWeight: FontWeight.w500,
-            fontSize: 16,
+            color: AppColors.azul,
+            fontWeight: FontWeight.w800,
+            fontSize: 15,
           ),
         ),
         FormBuilderRadioGroup<T>(
@@ -35,15 +36,14 @@ Widget radioGroup<T>(
           decoration: const InputDecoration(border: InputBorder.none),
           orientation: orientation,
           onChanged: onChanged,
-          options:
-              options
-                  .map(
-                    (option) => FormBuilderFieldOption(
-                      value: option.value,
-                      child: Text(option.description),
-                    ),
-                  )
-                  .toList(),
+          options: options
+              .map(
+                (option) => FormBuilderFieldOption(
+                  value: option.value,
+                  child: Text(option.description),
+                ),
+              )
+              .toList(),
           initialValue: initialValue,
           validator: validator,
         ),
@@ -78,8 +78,8 @@ Widget checkSingle(
         ),
         FormBuilderSwitch(
           title: title,
-          activeColor: Colors.green,
-          activeTrackColor: Colors.green.shade800,
+          activeColor: Colors.white,
+          activeTrackColor: AppColors.verde,
           name: name,
           enabled: enabled,
           decoration: const InputDecoration(
@@ -116,46 +116,66 @@ Widget switchField(
     initialValue: initialValue,
     validator: validator,
     builder: (field) {
+      final ligado = field.value ?? false;
+      final escuro = AppColors.escuro(context);
+
       return Padding(
-        padding: const EdgeInsets.only(bottom: 16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              '$label ${isRequired == true ? '*' : ''}',
-              style: const TextStyle(
-                color: Colors.blueAccent,
-                fontWeight: FontWeight.w500,
-                fontSize: 16,
-              ),
+        padding: const EdgeInsets.only(bottom: 12.0),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.fromLTRB(12, 10, 8, 6),
+          decoration: BoxDecoration(
+            color: ligado
+                ? AppColors.verde.withValues(alpha: escuro ? 0.2 : 0.1)
+                : (escuro
+                      ? Colors.white.withValues(alpha: 0.05)
+                      : const Color(0xFFF3F6FD)),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: ligado
+                  ? AppColors.verde.withValues(alpha: 0.5)
+                  : Colors.transparent,
+              width: 1.5,
             ),
-            const SizedBox(height: 4),
-            Row(
-              children: [
-                Switch(
-                  value: field.value ?? false,
-                  onChanged:
-                      enabled
-                          ? (value) {
-                            field.didChange(value);
-                            onChanged?.call(value);
-                          }
-                          : null,
-                  activeThumbColor: activeColor ?? Colors.green,
-                  activeTrackColor: activeTrackColor ?? Colors.green.shade800,
-                ),
-              ],
-            ),
-            if (secondary != null) secondary,
-            if (field.errorText != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Text(
-                  field.errorText!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '$label ${isRequired == true ? '*' : ''}',
+                style: TextStyle(
+                  color: ligado
+                      ? AppColors.sombra(AppColors.verde, 0.08)
+                      : AppColors.azul,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 15,
                 ),
               ),
-          ],
+              const SizedBox(height: 2),
+              Switch(
+                value: ligado,
+                onChanged: enabled
+                    ? (value) {
+                        field.didChange(value);
+                        onChanged?.call(value);
+                      }
+                    : null,
+                activeThumbColor: activeColor ?? Colors.white,
+                activeTrackColor: activeTrackColor ?? AppColors.verde,
+              ),
+              if (secondary != null) secondary,
+              if (field.errorText != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    field.errorText!,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
       );
     },
@@ -182,9 +202,9 @@ Widget selectField<T>(
         Text(
           '$label ${isRequired == true ? '*' : ''}',
           style: const TextStyle(
-            color: Colors.blueAccent,
-            fontWeight: FontWeight.w500,
-            fontSize: 16,
+            color: AppColors.azul,
+            fontWeight: FontWeight.w800,
+            fontSize: 15,
           ),
         ),
         FormBuilderDropdown<T>(
@@ -236,9 +256,9 @@ Widget textField<T>(
         Text(
           '$label ${isRequired == true ? '*' : ''}',
           style: const TextStyle(
-            color: Colors.blueAccent,
-            fontWeight: FontWeight.w500,
-            fontSize: 16,
+            color: AppColors.azul,
+            fontWeight: FontWeight.w800,
+            fontSize: 15,
           ),
         ),
         FormBuilderTextField(

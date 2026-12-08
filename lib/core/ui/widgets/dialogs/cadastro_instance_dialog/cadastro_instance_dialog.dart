@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:diacritic/diacritic.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:gestor_fire/core/extensions/build_context_extention.dart';
+import 'package:gestor_fire/core/ui/app_colors.dart';
 import 'package:gestor_fire/core/helper/data/estados_do_brasil.dart';
 import 'package:gestor_fire/core/helper/data/localidade.dart';
 import 'package:gestor_fire/core/ui/widgets/buttons/button/button.dart';
@@ -52,11 +53,9 @@ class CadastroInstanceDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      surfaceTintColor: context.theme.colorScheme.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       child: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
           child: FormBuilder(
             autovalidateMode: AutovalidateMode.disabled,
             key: formKey,
@@ -64,12 +63,26 @@ class CadastroInstanceDialog extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: AppColors.azul.withValues(alpha: 0.12),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.add_location_alt_rounded,
+                    color: AppColors.azul,
+                    size: 36,
+                  ),
+                ),
+                const SizedBox(height: 12),
                 Text(
-                  'Cadastro de instancia',
-                  style: const TextStyle(
-                    color: Colors.blueAccent,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
+                  'Nova instância',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: AppColors.titulo(context),
+                    fontSize: 20,
+                    fontWeight: FontWeight.w900,
                   ),
                 ),
 
@@ -115,10 +128,8 @@ class CadastroInstanceDialog extends StatelessWidget {
                         name: 'localidade_id',
                         onTapOutside: (_) => context.unfocus(),
                         decoration: const InputDecoration(
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.all(Radius.circular(4)),
-                          ),
                           label: Text('Localidade'),
+                          prefixIcon: Icon(Icons.search_rounded),
                         ),
                         valueTransformer: (value) {
                           final estadoSelecionado =
@@ -158,8 +169,12 @@ class CadastroInstanceDialog extends StatelessWidget {
                 Button(
                   textButton: 'Cadastrar',
                   colorText: Colors.white,
-                  colorButton: Colors.blueAccent,
-                  fontWeight: FontWeight.w700,
+                  colorButton: AppColors.azul,
+                  fontWeight: FontWeight.w900,
+                  leadingIcon: const Icon(
+                    Icons.add_rounded,
+                    color: Colors.white,
+                  ),
                   onPressed: () async {
                     switch (formKey.currentState?.saveAndValidate()) {
                       case true:

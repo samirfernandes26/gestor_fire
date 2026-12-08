@@ -45,11 +45,11 @@ android {
     productFlavors {
         hml {
             dimension = "ambiente"
-            resValue "string", "app_name", "Gestor Fire HML"
+            resValue "string", "app_name", "Gestor Apps HML"
         }
         prod {
             dimension = "ambiente"
-            resValue "string", "app_name", "Gestor Fire"
+            resValue "string", "app_name", "Gestor Apps"
         }
     }
 

@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:gestor_fire/core/extensions/build_context_extention.dart';
+import 'package:gestor_fire/core/ui/widgets/game/conquista.dart';
 import 'package:gestor_fire/screens/instance/instance_state.dart';
 import 'package:gestor_fire/shared/model/instancia_model.dart';
 import 'package:gestor_fire/shared/model/usuario_model.dart';
@@ -85,6 +86,16 @@ class InstanceVm extends _$InstanceVm {
     instances.nome = instanciaMap['municipios']['nome'] as String;
     instances.url = instanciaMap['municipios']['url'] as String;
 
+    // Só chega aqui se gravou: comemora antes de voltar para os detalhes.
+    if (!context.mounted) return;
+
+    await mostrarConquista(
+      context,
+      titulo: 'Parabéns!',
+      mensagem: 'Município editado com sucesso',
+      destaque: instances.nome.toUpperCase(),
+    );
+
     if (context.mounted) {
       context.navigator.pop({
         'reload': true,
@@ -107,8 +118,7 @@ class InstanceVm extends _$InstanceVm {
         'ace': instanciaForm['ace'],
         'acs': instanciaForm['acs'],
         'motorista': instanciaForm['motorista'],
-        'nome':
-            nomeForm == null || nomeForm.isEmpty ? instance.nome : nomeForm,
+        'nome': nomeForm == null || nomeForm.isEmpty ? instance.nome : nomeForm,
         'url': urlForm == null || urlForm.isEmpty ? instance.url : urlForm,
         'localidade_id': instance.localidadeId,
       },

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:gestor_fire/core/extensions/build_context_extention.dart';
+import 'package:gestor_fire/core/ui/app_colors.dart';
 
 class ConfirmacaoDialog extends StatelessWidget {
   const ConfirmacaoDialog({
@@ -16,18 +16,41 @@ class ConfirmacaoDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      surfaceTintColor: context.theme.colorScheme.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      title: Text(title, style: const TextStyle(fontSize: 20)),
-      content: Text(description),
+      icon: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AppColors.laranja.withValues(alpha: 0.14),
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(
+          Icons.help_rounded,
+          color: AppColors.laranja,
+          size: 36,
+        ),
+      ),
+      title: Text(title, textAlign: TextAlign.center),
+      content: Text(
+        description,
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontSize: 15,
+          height: 1.35,
+          color: AppColors.secundario(context),
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      actionsAlignment: MainAxisAlignment.spaceEvenly,
       actions: [
         TextButton(
           onPressed: () {
             onPressedNegation();
           },
-          child: const Text('Cancelar', style: TextStyle(color: Colors.red)),
+          child: const Text(
+            'Cancelar',
+            style: TextStyle(color: AppColors.vermelho),
+          ),
         ),
-        TextButton(
+        FilledButton(
           onPressed: () {
             onPressedConfirmation();
           },
