@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:gestor_fire/core/ui/app_colors.dart';
 import 'package:gestor_fire/core/ui/widgets/buttons/button/button.dart';
+import 'package:gestor_fire/core/ui/widgets/game/confete.dart';
 import 'package:gestor_fire/core/ui/widgets/game/trofeu_3d.dart';
 
 /// Comemoração por cima da tela: troféu 3D que entra quicando e fica
@@ -52,7 +53,7 @@ class _TelaConquistaState extends State<_TelaConquista>
   late final AnimationController _brilho;
   late final AnimationController _confete;
   late final AnimationController _reflexo;
-  late final List<_Confete> _confetes;
+  late final List<Confete> _confetes;
 
   // Trechos da entrada, um para cada elemento, em sequência.
   late final CurvedAnimation _trofeu;
@@ -83,7 +84,7 @@ class _TelaConquistaState extends State<_TelaConquista>
     );
     _confete = AnimationController(
       vsync: this,
-      duration: Duration(milliseconds: (_PintorConfete.duracao * 1000).round()),
+      duration: Duration(milliseconds: (PintorConfete.duracao * 1000).round()),
     );
     // Faixa de brilho que atravessa o troféu de tempos em tempos.
     _reflexo = AnimationController(
@@ -94,7 +95,7 @@ class _TelaConquistaState extends State<_TelaConquista>
       parent: _reflexo,
       curve: const Interval(0.35, 0.8, curve: Curves.easeInOut),
     );
-    _confetes = _gerarConfetes(Random());
+    _confetes = gerarConfetes(Random());
 
     _trofeu = _trecho(0, 0.7, Curves.elasticOut);
     _estrelas = _trecho(0.35, 0.8);
@@ -270,10 +271,7 @@ class _TelaConquistaState extends State<_TelaConquista>
           Positioned.fill(
             child: IgnorePointer(
               child: CustomPaint(
-                painter: _PintorConfete(
-                  confetes: _confetes,
-                  animacao: _confete,
-                ),
+                painter: PintorConfete(confetes: _confetes, animacao: _confete),
               ),
             ),
           ),
@@ -544,160 +542,4 @@ class _PintorRaios extends CustomPainter {
 
   @override
   bool shouldRepaint(_PintorRaios antigo) => antigo.giro != giro;
-}
-
-class _Confete {
-  const _Confete({
-    required this.origem,
-    required this.velocidade,
-    required this.cor,
-    required this.tamanho,
-    required this.giro,
-    required this.fase,
-    required this.atraso,
-    required this.redondo,
-  });
-
-  /// Ponto de saída, em fração da tela (0 a 1).
-  final Offset origem;
-
-  /// Velocidade inicial, em pixels lógicos por segundo.
-  final Offset velocidade;
-  final Color cor;
-  final Size tamanho;
-
-  /// Rotação, em radianos por segundo.
-  final double giro;
-  final double fase;
-
-  /// Segundos até sair.
-  final double atraso;
-  final bool redondo;
-}
-
-/// Explosão no centro (atrás do troféu) e dois canhões nos cantos de baixo.
-List<_Confete> _gerarConfetes(Random sorte) {
-  const cores = [
-    AppColors.azul,
-    AppColors.ciano,
-    AppColors.verde,
-    AppColors.ouro,
-    AppColors.laranja,
-    AppColors.roxo,
-    AppColors.vermelho,
-    Colors.white,
-  ];
-
-  _Confete novo(
-    Offset origem,
-    double angulo,
-    double velocidade,
-    double atraso,
-  ) => _Confete(
-    origem: origem,
-    velocidade: Offset(cos(angulo), sin(angulo)) * velocidade,
-    cor: cores[sorte.nextInt(cores.length)],
-    tamanho: Size(6 + sorte.nextDouble() * 6, 10 + sorte.nextDouble() * 8),
-    giro: (sorte.nextDouble() - 0.5) * 14,
-    fase: sorte.nextDouble() * 2 * pi,
-    atraso: atraso,
-    redondo: sorte.nextDouble() < 0.25,
-  );
-
-  double variacao(double amplitude) => (sorte.nextDouble() - 0.5) * amplitude;
-
-  return [
-    for (var i = 0; i < 90; i++)
-      novo(
-        const Offset(0.5, 0.4),
-        sorte.nextDouble() * 2 * pi,
-        250 + sorte.nextDouble() * 650,
-        0.2,
-      ),
-    for (var i = 0; i < 60; i++)
-      novo(
-        const Offset(0, 1),
-        -pi / 3 + variacao(0.6),
-        950 + sorte.nextDouble() * 650,
-        0.35 + sorte.nextDouble() * 0.3,
-      ),
-    for (var i = 0; i < 60; i++)
-      novo(
-        const Offset(1, 1),
-        -2 * pi / 3 + variacao(0.6),
-        950 + sorte.nextDouble() * 650,
-        0.35 + sorte.nextDouble() * 0.3,
-      ),
-  ];
-}
-
-class _PintorConfete extends CustomPainter {
-  _PintorConfete({required this.confetes, required this.animacao})
-    : super(repaint: animacao);
-
-  final List<_Confete> confetes;
-  final Animation<double> animacao;
-
-  /// Duração total da chuva, em segundos.
-  static const duracao = 3.8;
-  static const _gravidade = 1100.0;
-  static const _arrasto = 1.3;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final tempo = animacao.value * duracao;
-    if (tempo <= 0 || tempo >= duracao) return;
-
-    // Some aos poucos no último 0,8 s.
-    final opacidade = ((duracao - tempo) / 0.8).clamp(0.0, 1.0);
-    final pincel = Paint();
-
-    for (final confete in confetes) {
-      final t = tempo - confete.atraso;
-      if (t <= 0) continue;
-
-      // O ar freia o impulso inicial; a gravidade puxa para baixo.
-      final impulso = (1 - exp(-_arrasto * t)) / _arrasto;
-      final x =
-          confete.origem.dx * size.width +
-          confete.velocidade.dx * impulso +
-          sin(t * 5 + confete.fase) * 14;
-      final y =
-          confete.origem.dy * size.height +
-          confete.velocidade.dy * impulso +
-          0.5 * _gravidade * t * t * 0.5;
-
-      if (y > size.height + 40) continue;
-
-      pincel.color = confete.cor.withValues(alpha: opacidade);
-
-      canvas
-        ..save()
-        ..translate(x, y)
-        ..rotate(confete.fase + confete.giro * t)
-        // Achata e desachata, como papel virando no ar.
-        ..scale(max(cos(t * 9 + confete.fase).abs(), 0.2), 1);
-
-      if (confete.redondo) {
-        canvas.drawCircle(Offset.zero, confete.tamanho.width / 2, pincel);
-      } else {
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromCenter(
-              center: Offset.zero,
-              width: confete.tamanho.width,
-              height: confete.tamanho.height,
-            ),
-            const Radius.circular(2),
-          ),
-          pincel,
-        );
-      }
-
-      canvas.restore();
-    }
-  }
-
-  @override
-  bool shouldRepaint(_PintorConfete antigo) => antigo.confetes != confetes;
 }

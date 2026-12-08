@@ -1,10 +1,14 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:gestor_fire/core/ui/app_colors.dart';
 import 'package:gestor_fire/core/ui/app_theme.dart';
+import 'package:gestor_fire/core/ui/widgets/game/confete.dart';
+import 'package:gestor_fire/core/ui/widgets/game/game_card.dart';
 import 'package:gestor_fire/core/ui/widgets/game/trofeu_3d.dart';
 
+part 'criacao_instancia.dart';
 part 'icones_animados_3d.dart';
 
 /// Ícones com volume, no estilo do troféu: desenhados em código (nítidos em
@@ -124,63 +128,112 @@ class _PintorCidade extends _Pintor100 {
   final Color corBandeira;
 
   @override
-  void desenhar(Canvas canvas) {
-    _terreno(canvas);
+  void desenhar(Canvas canvas) => cena(canvas, corBandeira: corBandeira);
+
+  /// Desenha a cidade (espaço de 100 x 100). Cada etapa vai de 0 (ainda não
+  /// existe) a 1 (pronta): os prédios sobem do chão, as janelas acendem de
+  /// cima para baixo e a bandeira é hasteada. Valores acima de 1 fazem o
+  /// prédio passar um pouco do ponto (efeito de "quique").
+  static void cena(
+    Canvas canvas, {
+    Color corBandeira = AppColors.verde,
+    double terreno = 1,
+    double torre = 1,
+    double esquerda = 1,
+    double direita = 1,
+    double luzes = 1,
+    double bandeira = 1,
+  }) {
+    if (terreno > 0) {
+      canvas
+        ..save()
+        ..translate(50, 89)
+        ..scale(terreno)
+        ..translate(-50, -89);
+      _terreno(canvas);
+      canvas.restore();
+    }
 
     // De trás para a frente: a torre fica atrás dos prédios menores.
-    _predio(
-      canvas,
-      frente: const Rect.fromLTRB(36, 22, 60, 86),
-      profundidade: 10,
-      corFrente: const [
-        Color(0xFF9CCBFF),
-        Color(0xFF2F7BFF),
-        Color(0xFF1952D6),
-      ],
-      corLado: const [Color(0xFF1B4FCC), Color(0xFF0C2C86)],
-      corTopo: const Color(0xFFD5EAFF),
-      corJanela: const Color(0xFF123FA8),
-      corAcesa: const Color(0xFF9BF1FF),
-      colunas: 3,
-      linhas: 6,
-      acesas: const {0, 4, 6, 8, 10, 13, 15},
-      vidro: true,
-    );
-    _predio(
-      canvas,
-      frente: const Rect.fromLTRB(12, 50, 38, 88),
-      profundidade: 8,
-      corFrente: const [Colors.white, Color(0xFFE4EBF8), Color(0xFFC9D5EE)],
-      corLado: const [Color(0xFFA3B4D8), Color(0xFF7489B8)],
-      corTopo: Colors.white,
-      corJanela: const Color(0xFF2D5BD3),
-      corAcesa: const Color(0xFFFFD45A),
-      colunas: 2,
-      linhas: 4,
-      acesas: const {1, 2, 7},
-    );
-    _predio(
-      canvas,
-      frente: const Rect.fromLTRB(58, 58, 82, 89),
-      profundidade: 8,
-      corFrente: const [
-        Color(0xFFFFE08A),
-        Color(0xFFFFB800),
-        Color(0xFFF29A00),
-      ],
-      corLado: const [Color(0xFFD88300), Color(0xFFA85E00)],
-      corTopo: const Color(0xFFFFF0C2),
-      corJanela: const Color(0xFF9A5200),
-      corAcesa: const Color(0xFFFFF8DC),
-      colunas: 2,
-      linhas: 3,
-      acesas: const {0, 3, 4},
-    );
-
-    _bandeira(canvas);
+    _subindo(canvas, torre, chao: 86, altura: 74, () {
+      _predio(
+        canvas,
+        frente: const Rect.fromLTRB(36, 22, 60, 86),
+        profundidade: 10,
+        corFrente: const [
+          Color(0xFF9CCBFF),
+          Color(0xFF2F7BFF),
+          Color(0xFF1952D6),
+        ],
+        corLado: const [Color(0xFF1B4FCC), Color(0xFF0C2C86)],
+        corTopo: const Color(0xFFD5EAFF),
+        corJanela: const Color(0xFF123FA8),
+        corAcesa: const Color(0xFF9BF1FF),
+        colunas: 3,
+        linhas: 6,
+        acesas: const {0, 4, 6, 8, 10, 13, 15},
+        luzes: luzes,
+        vidro: true,
+      );
+      if (bandeira > 0) _bandeira(canvas, corBandeira, bandeira);
+    });
+    _subindo(canvas, esquerda, chao: 88, altura: 46, () {
+      _predio(
+        canvas,
+        frente: const Rect.fromLTRB(12, 50, 38, 88),
+        profundidade: 8,
+        corFrente: const [Colors.white, Color(0xFFE4EBF8), Color(0xFFC9D5EE)],
+        corLado: const [Color(0xFFA3B4D8), Color(0xFF7489B8)],
+        corTopo: Colors.white,
+        corJanela: const Color(0xFF2D5BD3),
+        corAcesa: const Color(0xFFFFD45A),
+        colunas: 2,
+        linhas: 4,
+        acesas: const {1, 2, 7},
+        luzes: luzes,
+      );
+    });
+    _subindo(canvas, direita, chao: 89, altura: 40, () {
+      _predio(
+        canvas,
+        frente: const Rect.fromLTRB(58, 58, 82, 89),
+        profundidade: 8,
+        corFrente: const [
+          Color(0xFFFFE08A),
+          Color(0xFFFFB800),
+          Color(0xFFF29A00),
+        ],
+        corLado: const [Color(0xFFD88300), Color(0xFFA85E00)],
+        corTopo: const Color(0xFFFFF0C2),
+        corJanela: const Color(0xFF9A5200),
+        corAcesa: const Color(0xFFFFF8DC),
+        colunas: 2,
+        linhas: 3,
+        acesas: const {0, 3, 4},
+        luzes: luzes,
+      );
+    });
   }
 
-  void _terreno(Canvas canvas) {
+  /// Desenha um prédio "saindo do chão": [progresso] 0 = enterrado,
+  /// 1 = no lugar.
+  static void _subindo(
+    Canvas canvas,
+    double progresso,
+    void Function() desenho, {
+    required double chao,
+    required double altura,
+  }) {
+    if (progresso <= 0) return;
+    canvas
+      ..save()
+      ..clipRect(Rect.fromLTRB(-20, -40, 120, chao + 0.5))
+      ..translate(0, (1 - progresso) * (altura + 12));
+    desenho();
+    canvas.restore();
+  }
+
+  static void _terreno(Canvas canvas) {
     // Placa de grama com espessura (frente mais escura).
     final lateral = RRect.fromLTRBR(5, 84, 95, 97, const Radius.circular(6));
     final topo = RRect.fromLTRBR(5, 81, 95, 93, const Radius.circular(6));
@@ -205,7 +258,7 @@ class _PintorCidade extends _Pintor100 {
       );
   }
 
-  void _predio(
+  static void _predio(
     Canvas canvas, {
     required Rect frente,
     required double profundidade,
@@ -217,6 +270,7 @@ class _PintorCidade extends _Pintor100 {
     required int colunas,
     required int linhas,
     required Set<int> acesas,
+    double luzes = 1,
     bool vidro = false,
   }) {
     // Recuo da face lateral e do telhado (perspectiva isométrica).
@@ -278,7 +332,10 @@ class _PintorCidade extends _Pintor100 {
           width: celulaX * 0.52,
           height: celulaY * 0.5,
         );
-        final acesa = acesas.contains(linha * colunas + coluna);
+        // As luzes acendem de cima para baixo conforme [luzes].
+        final indice = linha * colunas + coluna;
+        final acesa =
+            acesas.contains(indice) && indice < luzes * linhas * colunas;
         canvas.drawRRect(
           RRect.fromRectAndRadius(janela, const Radius.circular(0.8)),
           Paint()..color = acesa ? corAcesa : corJanela,
@@ -315,11 +372,15 @@ class _PintorCidade extends _Pintor100 {
       );
   }
 
-  void _bandeira(Canvas canvas) {
+  /// Bandeira no telhado da torre; [hasteada] de 0 (no pé do mastro) a 1.
+  static void _bandeira(Canvas canvas, Color corBandeira, double hasteada) {
     // Mastro no meio do telhado da torre.
     const base = Offset(53, 19);
     const alto = Offset(53, 3);
-    canvas.drawLine(base, alto, _traco(Colors.white, 1.6));
+    canvas
+      ..drawLine(base, alto, _traco(Colors.white, 1.6))
+      ..save()
+      ..translate(0, (1 - hasteada.clamp(0.0, 1.0)) * 8);
 
     final bandeira = Path()
       ..moveTo(53.6, 3.4)
@@ -343,7 +404,8 @@ class _PintorCidade extends _Pintor100 {
           const Rect.fromLTRB(53, 2, 67, 12),
         ),
       )
-      ..drawPath(bandeira, _traco(Colors.black.withValues(alpha: 0.25), 0.6));
+      ..drawPath(bandeira, _traco(Colors.black.withValues(alpha: 0.25), 0.6))
+      ..restore();
   }
 
   @override

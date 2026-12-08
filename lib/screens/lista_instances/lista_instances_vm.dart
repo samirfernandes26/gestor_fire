@@ -6,6 +6,7 @@ import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:gestor_fire/core/extensions/build_context_extention.dart';
 import 'package:gestor_fire/core/helper/data/localidade.dart';
 import 'package:gestor_fire/core/ui/helpers/messages.dart';
+import 'package:gestor_fire/core/ui/widgets/game/icones_3d.dart';
 import 'package:gestor_fire/core/ui/widgets/dialogs/cadastro_instance_dialog/cadastro_instance_dialog.dart';
 import 'package:gestor_fire/screens/lista_instances/lista_instances_state.dart';
 import 'package:gestor_fire/shared/model/instancia_model.dart';
@@ -108,20 +109,41 @@ class ListaInstancesVm extends _$ListaInstancesVm {
     required BuildContext context,
     required GlobalKey<FormBuilderState> formKey,
   }) async {
+    var cadastrando = false;
+
     await showDialog<bool>(
       context: context,
       builder:
           (context) => CadastroInstanceDialog(
             formKey: formKey,
             register: () async {
-              Map<String, dynamic> response = gerarMapaCidade(
-                localidadeId: formKey.currentState?.value['localidade_id'],
-              );
+              // Evita cadastrar duas vezes com toque duplo.
+              if (cadastrando) return;
+              cadastrando = true;
 
-              await adicionarInstancia(context: context, instancia: response);
+              try {
+                Map<String, dynamic> response = gerarMapaCidade(
+                  localidadeId: formKey.currentState?.value['localidade_id'],
+                );
 
-              if (context.mounted) {
+                // O boneco "mentaliza" a instância enquanto ela é gravada.
+                final resultado = await mostrarCriacaoInstancia(
+                  context,
+                  nome: response['nome'] as String,
+                  tarefa: adicionarInstancia(instancia: response),
+                  sucesso: (resultado) => resultado.sucesso,
+                );
+
+                if (!context.mounted) return;
+
+                if (resultado.sucesso) {
+                  Messages.showSuccess(resultado.mensagem, context);
+                } else {
+                  Messages.showErrors(resultado.mensagem, context);
+                }
                 context.navigator.pop(true);
+              } finally {
+                cadastrando = false;
               }
             },
           ),
@@ -130,9 +152,10 @@ class ListaInstancesVm extends _$ListaInstancesVm {
     await loadData(usuario: state.usuario!);
   }
 
-  Future<void> adicionarInstancia({
+  /// Grava a instância e o log de quem cadastrou. Não lança erro: devolve
+  /// se deu certo e a mensagem para mostrar.
+  Future<({bool sucesso, String mensagem})> adicionarInstancia({
     required Map<String, dynamic> instancia,
-    required BuildContext context,
   }) async {
     try {
       final timestamp = DateTime.now().millisecondsSinceEpoch;
@@ -162,12 +185,11 @@ class ListaInstancesVm extends _$ListaInstancesVm {
         'log_id': timestamp,
       });
 
-      if (context.mounted) {
-        Messages.showSuccess(
-          'Instancia de ${instancia['nome']} cadastrada com sucesso (${municipioDocRef.id})',
-          context,
-        );
-      }
+      return (
+        sucesso: true,
+        mensagem:
+            'Instancia de ${instancia['nome']} cadastrada com sucesso (${municipioDocRef.id})',
+      );
     } on FirebaseException catch (erro, stackTrace) {
       log(
         'Erro Firebase ao salvar instância em municipios',
@@ -175,12 +197,11 @@ class ListaInstancesVm extends _$ListaInstancesVm {
         stackTrace: stackTrace,
       );
 
-      if (context.mounted) {
-        Messages.showErrors(
-          'Erro Firebase [${erro.code}]: ${erro.message ?? 'sem detalhes'}',
-          context,
-        );
-      }
+      return (
+        sucesso: false,
+        mensagem:
+            'Erro Firebase [${erro.code}]: ${erro.message ?? 'sem detalhes'}',
+      );
     } catch (erro, stackTrace) {
       log(
         'Erro ao salvar instância em municipios',
@@ -188,12 +209,7 @@ class ListaInstancesVm extends _$ListaInstancesVm {
         stackTrace: stackTrace,
       );
 
-      if (context.mounted) {
-        Messages.showErrors(
-          'Erro ao salvar instancia: $erro',
-          context,
-        );
-      }
+      return (sucesso: false, mensagem: 'Erro ao salvar instancia: $erro');
     }
   }
 
