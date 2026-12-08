@@ -105,6 +105,8 @@ class InstanciaCard extends ConsumerWidget {
                                       : Colors.white,
                             ),
                           ),
+                          const SizedBox(height: 8),
+                          _AppsAtivos(instancia: instancia),
                         ],
                       ),
                     ),
@@ -115,6 +117,64 @@ class InstanciaCard extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Apps liberados para o município (flags acs, ace e motorista), com os
+/// mesmos ícones da tela de detalhes da instância. Verde com a instância
+/// ativa; azul com ela desativada.
+class _AppsAtivos extends StatelessWidget {
+  const _AppsAtivos({required this.instancia});
+
+  final InstanciaModel instancia;
+
+  @override
+  Widget build(BuildContext context) {
+    final apps = [
+      if (instancia.acs) (icone: Icons.health_and_safety, nome: 'ACS'),
+      if (instancia.ace) (icone: Icons.pest_control, nome: 'ACE'),
+      if (instancia.motorista) (icone: Icons.directions_car, nome: 'Motorista'),
+    ];
+
+    if (apps.isEmpty) {
+      return Text(
+        'Nenhum app ativo',
+        style: context.theme.textTheme.bodySmall?.copyWith(color: Colors.grey),
+      );
+    }
+
+    final claro = context.brightness == Brightness.light;
+    final base = instancia.ativo ? Colors.green : Colors.blue;
+    final cor = claro ? base.shade800 : Colors.white;
+
+    return Wrap(
+      spacing: 8,
+      runSpacing: 4,
+      children: [
+        for (final app in apps)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: claro ? base.shade50 : base.shade900,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(app.icone, size: 16, color: cor),
+                const SizedBox(width: 4),
+                Text(
+                  app.nome,
+                  style: context.theme.textTheme.labelMedium?.copyWith(
+                    color: cor,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }
